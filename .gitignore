@@ -1,0 +1,21 @@
+﻿# Python
+pycache/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual env
+venv/
+.venv/
+
+# Test/cache
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# OS/IDE
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
