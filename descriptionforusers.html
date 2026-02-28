@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BuildX Real Estate — Платформа анализа недвижимости (Dushanbe/TJ)</title>
+  <style>
+    :root{
+      --bg:#0b1220; --card:#101a2e; --text:#e8eefc; --muted:#a9b7d5;
+      --accent:#6ee7ff; --accent2:#a78bfa; --border:rgba(255,255,255,.10);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      background:radial-gradient(1200px 800px at 10% 0%, rgba(110,231,255,.12), transparent 60%),
+                 radial-gradient(900px 700px at 90% 10%, rgba(167,139,250,.14), transparent 55%),
+                 var(--bg);
+      color:var(--text); line-height:1.55;
+    }
+    header{padding:44px 20px 18px; max-width:1100px; margin:0 auto;}
+    .badge{
+      display:inline-flex; gap:10px; align-items:center; padding:8px 12px;
+      border:1px solid var(--border); border-radius:999px; color:var(--muted);
+      background:rgba(255,255,255,.04);
+    }
+    h1{margin:14px 0 10px; font-size:34px; letter-spacing:.2px}
+    p.lead{margin:0; color:var(--muted); font-size:16px; max-width:900px}
+    main{max-width:1100px; margin:0 auto; padding:18px 20px 56px}
+    .grid{display:grid; gap:14px; grid-template-columns:repeat(12,1fr)}
+    .card{
+      border:1px solid var(--border); border-radius:18px; background:rgba(255,255,255,.04);
+      padding:18px; box-shadow:0 18px 35px rgba(0,0,0,.25);
+    }
+    .span-6{grid-column:span 6}
+    .span-12{grid-column:span 12}
+    @media (max-width:900px){.span-6{grid-column:span 12}}
+    h2{margin:0 0 10px; font-size:18px}
+    ul{margin:10px 0 0; padding-left:18px; color:var(--muted)}
+    li{margin:6px 0}
+    .kpi{display:flex; gap:10px; flex-wrap:wrap; margin-top:10px}
+    .pill{
+      padding:6px 10px; border-radius:999px; border:1px solid var(--border);
+      background:rgba(255,255,255,.03); color:var(--muted); font-size:13px
+    }
+    .accent{color:var(--accent)}
+    .accent2{color:var(--accent2)}
+    .hr{height:1px; background:var(--border); margin:12px 0}
+    code.inline{
+      background:rgba(255,255,255,.06); padding:2px 6px; border-radius:8px;
+      border:1px solid var(--border); color:var(--text); font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size:12.5px;
+    }
+    footer{max-width:1100px; margin:0 auto; padding:0 20px 40px; color:var(--muted); font-size:13px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="badge">v1.0 • Real Estate Decision Intelligence • Душанбе / Таджикистан</div>
+    <h1>Платформа анализа недвижимости, которая работает <span class="accent">быстро</span> и масштабируется <span class="accent2">без хаоса</span></h1>
+    <p class="lead">
+      BuildX Real Estate — это система, которая автоматически собирает объявления (Somon.tj и др. источники),
+      очищает и нормализует данные, рассчитывает метрики по районам и показывает, где объект действительно выгоднее рынка.
+      Основа — воспроизводимый roadmap, строгая структура проекта и прозрачные правила качества данных.
+    </p>
+  </header>
+
+  <main>
+    <section class="grid">
+      <div class="card span-6">
+        <h2>Кому это нужно</h2>
+        <ul>
+          <li><b>Покупателям/инвесторам</b> — понимать «дешевле рынка» не по ощущению, а по статистике.</li>
+          <li><b>Брокерам</b> — быстро готовить сравнительный анализ по району и типу объекта.</li>
+          <li><b>Застройщикам</b> — видеть диапазоны цен и спрос по локациям.</li>
+          <li><b>Аналитикам</b> — получать чистый датасет и стабильный pipeline.</li>
+        </ul>
+        <div class="kpi">
+          <span class="pill">рынок TJ «грязные данные»</span>
+          <span class="pill">медианы по районам</span>
+          <span class="pill">confidence вместо штрафов</span>
+        </div>
+      </div>
+      <div class="card span-6">
+        <h2>Что платформа делает в v1.0</h2>
+        <ul>
+          <li>Собирает ссылки и HTML страниц объявлений (включая динамические листинги).</li>
+          <li>Парсит: заголовок, описание, цену, валюту, площадь, город/район, изображения, дату публикации.</li>
+          <li>Нормализует районы через словарь синонимов (<code class="inline">mappings/districts.csv</code>).</li>
+          <li>Считает ключевые метрики: <code class="inline">price_per_m2</code>, медианы/средние по району.</li>
+          <li>Формирует вывод «выгоднее/дороже медианы» + уровень доверия данных.</li>
+        </ul>
+        <div class="kpi">
+          <span class="pill">идемпотентность (без дублей)</span>
+          <span class="pill">rate limit</span>
+          <span class="pill">детерминированные результаты</span>
+        </div>
+      </div>
+
+      <div class="card span-12">
+        <h2>Архитектура (золотая середина)</h2>
+        <div class="hr"></div>
+        <p style="margin:0; color:var(--muted)">
+          Мы не гонимся за «идеальностью». Цель — <b>стабильная</b> и <b>расширяемая</b> платформа:
+          <b>A</b> (сбор/парсинг/качество) → <b>B</b> (нормализация/метрики) → <b>C</b> (помощник-интерфейс).
+        </p>
+        <div class="kpi" style="margin-top:12px">
+          <span class="pill"><b>A</b>: сбор + парсинг + логи</span>
+          <span class="pill"><b>B</b>: районы + price/m² + медианы</span>
+          <span class="pill"><b>C</b>: помощник (объясняет вывод)</span>
+        </div>
+      </div>
+
+      <div class="card span-6">
+        <h2>Интеллектуальный помощник: нужен ли?</h2>
+        <p style="margin:0; color:var(--muted)">
+          Да, но только после того, как данные стали стабильными. В v1.0 это не «ИИ-магия», а понятный слой,
+          который отвечает на вопросы пользователя на основе наших метрик и правил.
+        </p>
+        <ul>
+          <li>«Насколько объект дешевле медианы по району?»</li>
+          <li>«Какие районы сейчас дают лучшую цену за м²?»</li>
+          <li>«Почему confidence низкий?»</li>
+        </ul>
+      </div>
+
+      <div class="card span-6">
+        <h2>Почему это немного опережает сегодня</h2>
+        <ul>
+          <li>Не просто «парсер», а полный цикл: сбор → чистка → метрики → объяснимый вывод.</li>
+          <li>Сразу заложены диагностика источника и профилирование данных (до кодинга).</li>
+          <li>Масштабирование на новые источники через одинаковый контракт полей.</li>
+          <li>Контроль качества: DoR/DoD, идемпотентность, воспроизводимость.</li>
+        </ul>
+      </div>
+
+      <div class="card span-12">
+        <h2>Как мы измеряем успех (v1.0)</h2>
+        <ul>
+          <li><b>Stability:</b> повторный запуск не создаёт дублей, ошибки локализуются логами.</li>
+          <li><b>Data quality:</b> отсутствие данных = <code class="inline">null</code>, а не 0; валюта не ломает аналитику.</li>
+          <li><b>Usefulness:</b> пользователь видит сравнение с медианой по району и понимает вывод.</li>
+          <li><b>Speed:</b> быстрый запуск диагностики + быстрый сбор sample HTML для тестов.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="hr"></div>
+    <div>
+      Фокус: предсказуемость, проверяемость и строгая работа по документации. Любое расширение — через roadmap,
+      без хаотичных изменений структуры.
+    </div>
+  </footer>
+</body>
+</html>

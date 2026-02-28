@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <title>Technical Documentation — Real Estate Decision Platform v1.0</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body{
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      background:#0f172a;
+      color:#e5e7eb;
+      margin:0;
+      padding:40px;
+      line-height:1.6;
+    }
+    h1,h2,h3{
+      color:#ffffff;
+    }
+    h1{
+      font-size:28px;
+      margin-bottom:10px;
+    }
+    h2{
+      margin-top:40px;
+      font-size:20px;
+      border-bottom:1px solid #334155;
+      padding-bottom:6px;
+    }
+    h3{
+      margin-top:20px;
+      font-size:16px;
+      color:#93c5fd;
+    }
+    code{
+      background:#1e293b;
+      padding:3px 6px;
+      border-radius:6px;
+      font-size:13px;
+      color:#facc15;
+    }
+    pre{
+      background:#1e293b;
+      padding:12px;
+      border-radius:10px;
+      overflow:auto;
+    }
+    ul{
+      margin-top:8px;
+    }
+    .section{
+      margin-bottom:30px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Real Estate Decision Intelligence Platform v1.0</h1>
+<p>
+Техническая документация продукта. Описывает архитектуру, принципы построения,
+структуру проекта, взаимосвязи компонентов, стратегию масштабирования и оптимизации.
+</p>
+
+<h2>1. Архитектурные принципы</h2>
+
+<h3>1.1 Принцип предсказуемости</h3>
+<ul>
+<li>Строгая структура проекта.</li>
+<li>Идемпотентность pipeline (повторный запуск не создает дубликатов).</li>
+<li>Явные контракты данных (Listing schema).</li>
+</ul>
+
+<h3>1.2 Принцип разделения ответственности</h3>
+<ul>
+<li><b>Парсер</b> — только сбор и извлечение данных.</li>
+<li><b>Нормализация</b> — очистка и стандартизация.</li>
+<li><b>Аналитика</b> — расчёт метрик.</li>
+<li><b>Интерфейс / помощник</b> — объяснение результатов.</li>
+</ul>
+
+<h3>1.3 Принцип расширяемости</h3>
+<ul>
+<li>Каждый источник (Somon, Avito и т.д.) — отдельный модуль.</li>
+<li>Общий контракт полей для всех источников.</li>
+<li>Лёгкое подключение нового источника без изменения ядра.</li>
+</ul>
+
+<h3>1.4 Принцип устойчивости к "грязным" данным</h3>
+<ul>
+<li>Отсутствие данных → <code>null</code>, а не 0.</li>
+<li>Валюты нормализуются.</li>
+<li>Площадь извлекается через несколько стратегий.</li>
+</ul>
+
+<h2>2. Общая архитектура системы</h2>
+
+<pre>
+Data Source (Somon.tj)
+        ↓
+Parser (Playwright + BeautifulSoup)
+        ↓
+Raw HTML Storage (artifacts/)
+        ↓
+Normalization Layer
+        ↓
+Database (Listing model)
+        ↓
+Analytics Layer
+        ↓
+Scoring Engine
+        ↓
+Decision Output / Assistant
+</pre>
+
+<h2>3. Структура проекта</h2>
+
+<pre>
+project-root/
+│
+├── app/
+│   ├── parsers/
+│   │   ├── somon/
+│   │   │   ├── constants.py
+│   │   │   ├── http.py
+│   │   │   ├── list_pages.py
+│   │   │   ├── detail_page.py
+│   │   │   ├── mappers.py
+│   │   │   ├── pipeline.py
+│   │   │   └── init.py
+│   │   └── init.py
+│   │
+│   ├── db/
+│   │   ├── models/
+│   │   │   └── listing.py
+│   │   ├── session.py
+│   │   └── base.py
+│   │
+│   ├── analytics/
+│   │   ├── metrics.py
+│   │   ├── district_stats.py
+│   │   └── scoring.py
+│   │
+│   └── scripts/
+│       └── somon_ingest.py
+│
+├── mappings/
+│   └── districts.csv
+│
+├── artifacts/
+│   └── sample_ads/
+│
+├── tools/
+│   └── diagnostic_scripts
+│
+└── ROADMAP_v1_0_Somon.html
+</pre>
+
+<h2>4. Назначение ключевых папок</h2>
+
+<h3>/app/parsers</h3>
+<ul>
+<li>Модули парсинга.</li>
+<li>Каждый источник — отдельная папка.</li>
+<li>Содержит HTTP-клиент, обработку страниц, pipeline.</li>
+</ul>
+
+<h3>/app/db</h3>
+<ul>
+<li>SQLAlchemy модели.</li>
+<li>Session management.</li>
+<li>Изоляция слоя БД.</li>
+</ul>
+
+<h3>/app/analytics</h3>
+<ul>
+<li>Расчёт price_per_m2.</li>
+<li>Медианы по районам.</li>
+<li>Scoring формулы.</li>
+</ul>
+
+<h3>/mappings</h3>
+<ul>
+<li>Словари нормализации районов.</li>
+<li>Поддержка синонимов.</li>
+</ul>
+
+<h3>/artifacts</h3>
+<ul>
+<li>Сохранённые HTML.</li>
+<li>Диагностические данные.</li>
+<li>История сборов.</li>
+</ul>
+<h3>/tools</h3>
+<ul>
+<li>Временные и диагностические скрипты.</li>
+<li>Не используются в production pipeline.</li>
+</ul>
+
+<h2>5. Взаимосвязь компонентов</h2>
+
+<ul>
+<li><code>pipeline.py</code> вызывает сбор ссылок → парсинг → сохранение.</li>
+<li><code>mappers.py</code> трансформирует parsed dict → DB fields.</li>
+<li><code>listing.py</code> определяет схему хранения.</li>
+<li><code>analytics/</code> работает уже с чистыми данными из БД.</li>
+</ul>
+
+<h2>6. Технические решения</h2>
+
+<h3>6.1 Playwright</h3>
+<ul>
+<li>Работа с динамическими сайтами.</li>
+<li>Поддержка JS-подгрузки.</li>
+<li>Возможность блокировки тяжёлых ресурсов (image/media/font).</li>
+</ul>
+
+<h3>6.2 Rate Limiting</h3>
+<ul>
+<li>1 запрос в секунду.</li>
+<li>Retry логика (429, 5xx).</li>
+</ul>
+
+<h3>6.3 Идемпотентность</h3>
+<ul>
+<li>Ключ: (source, external_id).</li>
+<li>force-update обновляет только разрешённые поля.</li>
+</ul>
+
+<h2>7. Оптимизация кода</h2>
+
+<ul>
+<li>Блокировка загрузки изображений через Playwright route.</li>
+<li>Lazy initialization браузера.</li>
+<li>Минимизация повторных запросов.</li>
+<li>Использование list comprehensions вместо лишних циклов.</li>
+<li>Чёткие allowlist для обновлений.</li>
+</ul>
+
+<h2>8. Масштабируемость</h2>
+
+<ul>
+<li>Добавление нового источника = новая папка в parsers.</li>
+<li>Единая модель Listing.</li>
+<li>Аналитика независима от источника.</li>
+<li>Возможность перехода на async версию Playwright.</li>
+<li>Поддержка горизонтального масштабирования через очереди задач.</li>
+</ul>
+
+<h2>9. Стратегия развития v2.0</h2>
+
+<ul>
+<li>Геокодирование адресов.</li>
+<li>Heatmap по районам.</li>
+<li>ML-модель оценки цены.</li>
+<li>Web UI панель.</li>
+<li>Интеллектуальный ассистент поверх аналитики.</li>
+</ul>
+
+<h2>10. Заключение</h2>
+
+<p>
+Платформа построена как модульная, предсказуемая и расширяемая система.
+Основа — строгая структура, чистый контракт данных и постепенное усложнение.
+Сначала стабильность, затем интеллектуальность.
+</p>
+
+</body>
+</html>

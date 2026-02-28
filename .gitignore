@@ -19,3 +19,9 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+pycache/
+*.pyc
+artifacts/sample_ads/*
+!artifacts/sample_ads/.gitkeep
+tools/_diag_somon/

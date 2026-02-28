@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Somon v1.0 — Контракты интерфейсов и взаимодействие слоёв</title>
+  <style>
+    :root {
+      --bg:#0b1020; --card:#111a33; --text:#e7ecff; --muted:#a8b3e6; --line:#23305a;
+      --accent:#7aa2ff; --ok:#3ddc97; --warn:#ffd166;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    body { margin:0; font-family:var(--sans); background:linear-gradient(180deg,var(--bg),#070a14); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:32px 16px 64px; }
+    h1 { font-size:28px; margin:0 0 10px; }
+    .meta { color:var(--muted); margin-bottom:20px; }
+    .card { background:rgba(17,26,51,.9); border:1px solid var(--line); border-radius:16px; padding:18px; margin:14px 0; box-shadow:0 12px 30px rgba(0,0,0,.25); }
+    h2 { font-size:20px; margin:0 0 10px; }
+    h3 { font-size:16px; margin:16px 0 8px; color:var(--accent); }
+    p,li { color:var(--text); line-height:1.6; }
+    .muted { color:var(--muted); }
+    code,pre { font-family:var(--mono); }
+    pre { background:#0b1228; border:1px solid var(--line); border-radius:14px; padding:12px; overflow:auto; }
+    table { width:100%; border-collapse:collapse; overflow:hidden; border-radius:14px; }
+    th,td { border:1px solid var(--line); padding:10px; vertical-align:top; }
+    th { background:#0b1228; text-align:left; color:var(--muted); font-weight:600; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); font-size:12px; }
+    .ok { color:var(--ok); }
+    .warn { color:var(--warn); }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Somon v1.0 — Контракты интерфейсов и взаимодействие слоёв</h1>
+    <div class="meta">Версия: v1.0 • Срез: Step 8 (парсер + диагностика) • Сгенерировано: 2026-02-27 23:55 UTC</div>
+
+    <div class="card">
+      <h2>1) Принцип архитектуры: «слои общаются только через контракты»</h2>
+      <ul>
+        <li><b>Контракт</b> = строгое соглашение о входах/выходах (тип, структура, обязательность, семантика, ошибки).</li>
+        <li>Любой слой может меняться внутри себя, <b>не ломая</b> соседние слои — если контракт соблюдён.</li>
+        <li>У каждого слоя есть: <span class="tag">Input</span> <span class="tag">Output</span> <span class="tag">Errors</span> <span class="tag">Side effects</span> <span class="tag">Observability</span>.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>2) Слои системы и их роли</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:18%">Слой</th>
+            <th>Назначение</th>
+            <th style="width:28%">Основной артефакт/выход</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>tools/_diag_somon</b></td>
+            <td>Диагностика источника (Somon): проверка URL, сбор ссылок, фиксация XHR/FETCH, сохранение HTML для тестов.</td>
+            <td><code>tools/_diag_somon/&lt;run&gt;/adv_links.txt</code>, <code>debug_xhr.txt</code>, <code>debug_somon_list.html</code></td>
+          </tr>
+          <tr>
+            <td><b>parsers/somon</b></td>
+            <td>Сбор ссылок (листинг), загрузка страниц, парсинг детальных объявлений в «сырой» словарь.</td>
+            <td><code>parsed: Dict[str, Any]</code> (raw parsed dict)</td>
+          </tr>
+          <tr>
+            <td><b>mappers</b></td>
+            <td>Маппинг parsed → поля DB-модели Listing. Гарантия совместимости с моделью.</td>
+            <td><code>fields: Dict[str, Any]</code> для <code>Listing(**fields)</code></td>
+          </tr>
+          <tr>
+            <td><b>pipeline</b></td>
+            <td>Оркестрация: list → detail → parse → map → save. Статистика, dry-run, force-update.</td>
+            <td><code>stats: Dict[str, Any]</code> + записи в DB</td>
+          </tr>
+          <tr>
+            <td><b>db/models</b></td>
+            <td>Единый источник истины для структуры данных (SQLAlchemy). Ограничивает, что можно писать.</td>
+            <td>таблица/модель <code>Listing</code></td>
+          </tr>
+          <tr>
+            <td><b>analytics/scoring (следующие этапы)</b></td>
+            <td>Нормализация, метрики, сравнение с медианой района, уверенность (confidence).</td>
+            <td>витрины/отчёты/скоринг</td>
+          </tr>
+          <tr>
+            <td><b>UI/Reports (следующие этапы)</b></td>
+            <td>Пользовательская платформа анализа: сравнения, фильтры, отчёты, карточки.</td>
+            <td>HTML/таблицы/дашборды</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">Важно: tools — это место для диагностик и экспериментов, но результаты должны превращаться в тестовые артефакты (HTML, JSONL) и дальше использоваться в продуктовых слоях.</p>
+    </div>
+
+    <div class="card">
+      <h2>3) Контракты ключевых функций Step 8</h2>
+
+      <h3>3.1 get_listing_urls()</h3>
+      <pre><code>def get_listing_urls(client: RateLimitedClient, page: int = 1, limit: int = 20) -&gt; List[str]</code></pre>
+      <ul>
+        <li><span class="tag">Input</span> <code>page</code> (1..N), <code>limit</code> (1..100 обычно), <code>client</code> (rate-limited).</li>
+        <li><span class="tag">Output</span> список уникальных абсолютных URL объявлений (без query/fragment).</li>
+        <li><span class="tag">Errors</span> кидает исключение при сетевых ошибках (управляется retry на уровне client).</li>
+        <li><span class="tag">Side effects</span> печатает минимальные логи.</li>
+      </ul>
+
+      <h3>3.2 parse_listing()</h3>
+      <pre><code>def parse_listing(html: str, url: str) -&gt; Optional[Dict[str, Any]]</code></pre>
+      <ul>
+        <li><span class="tag">Input</span> HTML детальной страницы и её URL.</li>
+        <li><span class="tag">Output</span> словарь <code>parsed</code> или <code>None</code> при неуспехе.</li>
+        <li><span class="tag">Guarantees</span> если вернул dict, то поля <code>source</code>, <code>listing_url</code> заполнены; <code>external_id</code> может быть None (pipeline должен отфильтровать).</li>
+        <li><span class="tag">Null policy</span> неизвестные значения = <code>null/None</code>, не <code>0</code> (особенно для площади).</li>
+      </ul>
+
+      <h3>3.3 to_listing_fields()</h3>
+      <pre><code>def to_listing_fields(parsed: Dict[str, Any]) -&gt; Dict[str, Any]</code></pre>
+      <ul>
+        <li><span class="tag">Input</span> parsed dict.</li>
+        <li><span class="tag">Output</span> dict строго совместимый с <code>Listing(**fields)</code>.</li>
+        <li><span class="tag">Errors</span> <code>ValueError</code> если нет <code>external_id</code> или parsed пустой.</li>
+        <li><span class="tag ok">Compatibility</span> маппер <b>не добавляет</b> полей, которых нет в модели (пример: <code>is_active</code> не должен возвращаться, если его нет в Listing).</li>
+      </ul>
+
+      <h3>3.4 run_pipeline()</h3>
+      <pre><code>def run_pipeline(pages=1, limit_per_page=20, dry_run=False, force_update=False, start_page=1) -&gt; Dict[str, Any]</code></pre>
+      <ul>
+        <li><span class="tag">Output</span> <code>stats</code> с ключами: pages_processed, urls_found, parsed_success, parsed_failed, created, updated, skipped, errors.</li>
+        <li><span class="tag">Idempotency</span> ключ записи: <code>(source, external_id)</code>.</li>
+        <li><span class="tag">Force-update</span> обновляет только allowlist полей (<code>UPDATE_ALLOWLIST</code>).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>4) Контракт артефактов диагностики (tools/_diag_somon)</h2>
+      <p>Чтобы диагностика не превращалась в хаос, у неё тоже контракт:</p>
+      <table>
+        <thead>
+          <tr><th style="width:26%">Файл</th><th>Назначение</th><th style="width:26%">Минимальные требования</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>adv_links.txt</code></td>
+            <td>Список абсолютных ссылок на объявления <code>https://somon.tj/adv/&lt;id&gt;_...</code></td>
+            <td>1 ссылка в строке, UTF-8, без мусора, валидный http(s)</td>
+          </tr>
+          <tr>
+            <td><code>debug_xhr.txt</code></td>
+            <td>Логи XHR/FETCH запросов (для выявления API и пагинации)</td>
+            <td>status + url на строку</td>
+          </tr>
+          <tr>
+            <td><code>debug_somon_list.html</code></td>
+            <td>Сохранённый DOM листинга после скролла (для тестов)</td>
+            <td>HTML &gt; 10KB, время запуска в имени папки run</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">Дальше эти артефакты становятся входом для тестов (Stage “Parsing QA”).</p>
+    </div>
+
+    <div class="card">
+      <h2>5) Правила изменений (чтобы не ломать систему)</h2>
+      <ul>
+        <li><b>Сначала диагностика, потом код.</b> Любая нестабильность источника фиксируется в tools/_diag_somon.</li>
+        <li><b>Любое новое поле</b> добавляется только после проверки модели <code>Listing</code> (или миграции).</li>
+        <li><b>Нельзя менять контракты молча</b>: изменение сигнатур/ключей = обновить документ + тестовые артефакты.</li>
+        <li><b>Детерминизм</b>: один запуск с одинаковыми входами → сравнимые результаты (с учётом динамики сайта).</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>6) Набор тестов на контракт (минимум для v1.0)</h2>
+      <ul>
+        <li><b>Contract test (list)</b>: <code>get_listing_urls</code> возвращает &gt;0 ссылок, все начинаются с <code>https://somon.tj/adv/</code>.</li>
+        <li><b>Contract test (detail)</b>: <code>parse_listing</code> на сохранённом HTML возвращает dict и не падает.</li>
+        <li><b>Model compatibility</b>: <code>Listing(**to_listing_fields(parsed))</code> не вызывает <code>TypeError</code>.</li>
+        <li><b>Idempotency</b>: повторный run без <code>--force-update</code> не создаёт дублей.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>7) Что дальше (после Step 8)</h2>
+      <ul>
+        <li>Усиление парсинга по “3 линии обороны”: JSON-LD/OpenGraph → блоки характеристик → regex.</li>
+        <li>Нормализация районов: словарь синонимов + статистика по району.</li>
+        <li>Скоринг v1: понятная формула “отклонение от медианы района + уверенность”.</li>
+        <li>UI-отчёты: таблица сравнений и “выгода %” относительно медианы.</li>
+      </ul>
+    </div>
+
+  </div>
+</body>
+</html>

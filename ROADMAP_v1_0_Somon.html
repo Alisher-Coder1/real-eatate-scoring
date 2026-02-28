@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Roadmap v1.0 — Somon.tj (Real Estate)</title>
+  <style>
+    :root {
+      --bg:#0b1220; --muted:#9fb0d0; --text:#eaf0ff;
+      --accent:#7aa2ff; --ok:#5eead4; --warn:#fbbf24; --border:rgba(255,255,255,.10);
+      --shadow:0 18px 40px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(1200px 800px at 20% 10%, rgba(122,162,255,.18), transparent 55%),radial-gradient(900px 700px at 90% 20%, rgba(94,234,212,.10), transparent 60%),var(--bg);color:var(--text);line-height:1.45}
+    .wrap{max-width:1180px;margin:0 auto;padding:28px 16px 60px}
+    header{display:grid;gap:10px;padding:18px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));box-shadow:var(--shadow)}
+    h1{margin:0;font-size:22px}
+    .meta{display:flex;flex-wrap:wrap;gap:10px 14px;color:var(--muted);font-size:13px}
+    .pill{border:1px solid var(--border);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.03)}
+    .section-title{margin:26px 0 10px;font-size:16px;display:flex;align-items:center;gap:10px}
+    .section-title span{color:var(--muted);font-weight:500;font-size:13px}
+    table{width:100%;border-collapse:separate;border-spacing:0;border-radius:18px;border:1px solid var(--border);background:rgba(255,255,255,.02);box-shadow:var(--shadow);overflow:hidden}
+    thead th{text-align:left;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:14px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.03)}
+    tbody td{vertical-align:top;padding:14px;border-bottom:1px solid var(--border);font-size:14px}
+    tbody tr:last-child td{border-bottom:none}
+    .code{font-weight:700;color:var(--accent);white-space:nowrap}
+    .dates,.days{color:var(--muted);font-size:13px;white-space:nowrap}
+    ul{margin:8px 0 0 18px;padding:0}
+    li{margin:4px 0}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border-radius:999px;border:1px solid var(--border);font-size:12px;color:var(--muted);background:rgba(255,255,255,.03);width:fit-content}
+    .badge.ok{color:var(--ok)} .badge.warn{color:var(--warn)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:920px){.grid{grid-template-columns:1fr} .dates{white-space:normal}}
+    .card{border:1px solid var(--border);border-radius:18px;padding:14px;background:rgba(255,255,255,.02);box-shadow:var(--shadow)}
+    .card h3{margin:0 0 8px;font-size:14px}
+    .note{color:var(--muted);font-size:13px;margin:0}
+    code{background:rgba(255,255,255,.06);padding:2px 6px;border-radius:8px;border:1px solid rgba(255,255,255,.10);font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;font-size:12px}
+    .footer{margin-top:18px;color:var(--muted);font-size:12px}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Roadmap v1.0 — платформа анализа недвижимости (Somon.tj) • строго по этапам</h1>
+    <div class="meta">
+      <div class="pill"><strong>Старт:</strong> 02 Mar 2026</div>
+      <div class="pill"><strong>Финиш (план):</strong> 24 Apr 2026</div>
+      <div class="pill"><strong>Фокус:</strong> «Продажа офисов и помещений» + коммерч. помещения</div>
+      <div class="pill"><strong>Правило:</strong> диагностика → фиксация → код</div>
+    </div>
+    <p class="note">Изменение плана — только через PR с объяснением пользы/риска и без ломки архитектуры.</p>
+  </header>
+
+  <div class="section-title">План по стадиям <span>с датами, выходами, DoR/DoD</span></div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:90px">Stage</th>
+        <th>Цель</th>
+        <th style="width:170px">Даты</th>
+        <th style="width:70px">Дни</th>
+        <th>Выходы</th>
+        <th>DoR / DoD</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <tr>
+        <td class="code">Stage 0</td>
+        <td><strong>Project governance & repo readiness</strong></td>
+        <td class="dates">02 Mar 2026 — 03 Mar 2026</td>
+        <td class="days">2</td>
+        <td><ul><li>Roadmap file committed (this document).</li><li>Folder conventions locked.</li><li>CI baseline passing.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>Repo builds locally; env instructions exist.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>Baseline checks green; no untracked architecture changes.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 1</td>
+        <td><strong>Data model & contracts (Listing v1)</strong></td>
+        <td class="dates">04 Mar 2026 — 08 Mar 2026</td>
+        <td class="days">5</td>
+        <td><ul><li>Confirmed Listing fields (DB model) + JSON contract.</li><li>Idempotency key: (source, external_id).</li><li>Update allowlist rules for --force-update.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>DB model accessible; migrations strategy known.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>Parser output schema matches DB fields; zero runtime TypeError on create.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 1.5</td>
+        <td><strong>Somon.tj data profiling (Tajikistan reality check)</strong></td>
+        <td class="dates">09 Mar 2026 — 12 Mar 2026</td>
+        <td class="days">4</td>
+        <td><ul><li>Collect 50 real ads HTML (raw) + metadata (collected_at, url, category).</li><li>Document field variability: price, currency, sqm, district naming.</li><li>District alias seed dictionary (district_aliases.json).</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>List page produces stable /adv/ links via Playwright/DOM extraction.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>Profiling artifacts committed under artifacts/data_profile/ + mappings/.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 2</td>
+        <td><strong>Collection engine v1 (list → adv links → raw html)</strong></td>
+        <td class="dates">13 Mar 2026 — 18 Mar 2026</td>
+        <td class="days">6</td>
+        <td><ul><li>Reliable list extraction: scroll/pagination handling; category lock.</li><li>Artifacts: adv_links.txt + run logs per run_id.</li><li>Detail fetcher saves raw HTML; retry + timeouts; blocks heavy resources.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>Profiling completed; correct category slug confirmed.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>≥200 unique /adv/ links per run; success_rate ≥90%; no apartment leakage in manual sample (30).</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 3</td>
+        <td><strong>Parsing v1 (3-line defense)</strong></td>
+        <td class="dates">19 Mar 2026 — 25 Mar 2026</td>
+        <td class="days">7</td>
+        <td><ul><li>Priority order: JSON-LD/OG → structured blocks → regex fallback.</li><li>Nulls for missing fields (no zeros).</li><li>Unit tests on 20–30 raw HTML fixtures.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>Raw HTML dataset available; selectors validated with DevTools.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>Parse success ≥85% on fixtures; no crashes; ambiguous currency → UNKNOWN + confidence drop.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 4</td>
+        <td><strong>Normalization v1 (district/currency/sqm)</strong></td>
+        <td class="dates">26 Mar 2026 — 31 Mar 2026</td>
+        <td class="days">6</td>
+        <td><ul><li>Expand district_aliases.json from real data.</li><li>Currency normalization rules + confidence field.</li><li>Price per m² computed only when sqm exists.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>Enough parsed samples per district.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>Normalized district coverage ≥80% of samples; confidence rules documented.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 5</td>
+        <td><strong>Scoring v1 (transparent, local)</strong></td>
+        <td class="dates">01 Apr 2026 — 05 Apr 2026</td>
+        <td class="days">5</td>
+        <td><ul><li>District median price_per_m2 baseline from collected dataset.</li><li>Score based on deviation from district median.</li><li>Confidence-aware output (no hard penalty for missing fields).</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>Normalized dataset size ≥300 listings.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>Scoring reproducible; formula documented; manual sanity-check on 20 examples.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 6</td>
+        <td><strong>Analytics v1 (table-first)</strong></td>
+        <td class="dates">06 Apr 2026 — 10 Apr 2026</td>
+        <td class="days">5</td>
+        <td><ul><li>Top districts by median and spread.</li><li>Deal table: object vs district median with % delta and recommendation.</li><li>Exports: CSV + HTML report.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>Scoring available; baseline computed.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>One-click report generation; stable schema for frontend.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 7</td>
+        <td><strong>Pipeline integration & CLI stability</strong></td>
+        <td class="dates">11 Apr 2026 — 14 Apr 2026</td>
+        <td class="days">4</td>
+        <td><ul><li>Single CLI entrypoint with flags incl. --category.</li><li>Deterministic logs + exit codes.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>Stages 2–6 working in isolation.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>End-to-end run works; idempotency confirmed; safe re-run.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 8</td>
+        <td><strong>Somon parser package (stable, Step 8)</strong></td>
+        <td class="dates">15 Apr 2026 — 17 Apr 2026</td>
+        <td class="days">3</td>
+        <td><ul><li>Final code layout under app/parsers/somon/ + app/scripts/.</li><li>No missing imports; no model-field mismatch.</li><li>Zip-able patch package + PowerShell installer script.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>Pipeline staged; DB reachable for WRITE mode.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>Dry-run passes; write creates; re-run skips; force-update updates allowlisted fields only.</li></ul></td>
+      </tr>
+
+      <tr>
+        <td class="code">Stage 9</td>
+        <td><strong>v1.0 hardening & release</strong></td>
+        <td class="dates">18 Apr 2026 — 24 Apr 2026</td>
+        <td class="days">7</td>
+        <td><ul><li>Monitoring logs, failure modes, backoff policy, polite scraping guardrails.</li><li>Docs: README, troubleshooting, dataset notes.</li><li>Tag v1.0.0 + release notes.</li></ul></td>
+        <td><div class="badge warn">DoR</div><ul><li>System stable with real runs.</li></ul><div class="badge ok" style="margin-top:10px">DoD</div><ul><li>Reproducible build/run; acceptance checklist signed off; no roadmap deviations.</li></ul></td>
+      </tr>
+
+    </tbody>
+  </table>
+
+  <div class="section-title">Операционные правила <span>чтобы работа была предсказуемой</span></div>
+  <div class="grid">
+    <div class="card">
+      <h3>1) Сначала диагностика сайта</h3>
+      <p class="note">Перед изменением селекторов/логики — DevTools, фиксация в tools/_diag_somon и только потом PR.</p>
+    </div>
+    <div class="card">
+      <h3>2) Инструменты ≠ боевой код</h3>
+      <p class="note"><code>tools/_diag_somon</code> — диагностика. <code>app/parsers/somon</code> — прод. парсер. Не смешиваем.</p>
+    </div>
+    <div class="card">
+      <h3>3) Категория строго фиксируется</h3>
+      <p class="note">Slug категории проверяется на Stage 1.5 и дальше не меняется без отдельной диагностики.</p>
+    </div>
+    <div class="card">
+      <h3>4) KPI прогресса — DoD стадии</h3>
+      <p class="note">Мы считаем готовность по DoD (прохождение проверок), а не по объёму кода.</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    Версия: <strong>roadmap-v1.0</strong> • Дата создания: 27 Feb 2026 • Планирование: Europe/Vienna
+  </div>
+</div>
+</body>
+</html>
