@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Somon v1.0 — Roadmap: критерии приёмки по этапам (DoR/DoD)</title>
+  <style>
+    :root {
+      --bg:#0b1020; --card:#111a33; --text:#e7ecff; --muted:#a8b3e6; --line:#23305a; --accent:#7aa2ff;
+      --ok:#3ddc97; --warn:#ffd166;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    body { margin:0; font-family:var(--sans); background:linear-gradient(180deg,var(--bg),#070a14); color:var(--text); }
+    .wrap { max-width:1100px; margin:0 auto; padding:32px 16px 64px; }
+    h1 { font-size:28px; margin:0 0 10px; }
+    .meta { color:var(--muted); margin-bottom:20px; }
+    .card { background:rgba(17,26,51,.9); border:1px solid var(--line); border-radius:16px; padding:18px; margin:14px 0; box-shadow:0 12px 30px rgba(0,0,0,.25); }
+    h2 { font-size:18px; margin:0 0 10px; color:var(--accent); }
+    ul { margin:8px 0 0 18px; }
+    li { line-height:1.6; }
+    code,pre { font-family:var(--mono); }
+    table { width:100%; border-collapse:collapse; overflow:hidden; border-radius:14px; }
+    th,td { border:1px solid var(--line); padding:10px; vertical-align:top; }
+    th { background:#0b1228; text-align:left; color:var(--muted); font-weight:600; }
+    .tag { display:inline-block; padding:2px 8px; border-radius:999px; border:1px solid var(--line); color:var(--muted); font-size:12px; }
+    .ok { color:var(--ok); }
+    .warn { color:var(--warn); }
+    .muted { color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Somon v1.0 — Roadmap: критерии приёмки по этапам (DoR/DoD)</h1>
+    <div class="meta">Версия: v1.0 • Сгенерировано: 2026-02-27 23:55 UTC</div>
+
+    <div class="card">
+      <h2>Общее правило для всех этапов</h2>
+      <ul>
+        <li><span class="tag">DoR</span> (Definition of Ready): что должно быть готово до начала этапа.</li>
+        <li><span class="tag">DoD</span> (Definition of Done): что считается завершением этапа (приёмка).</li>
+        <li>Каждый этап должен быть проверяемым: команда/скрипт + артефакт + лог.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>Stage 1 — Проектный каркас и правила</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Репозиторий создан, базовая структура папок утверждена.</li>
+              <li>Определены принципы: “сначала диагностика, потом код”.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Есть единый Roadmap HTML в корне проекта.</li>
+              <li>Есть политика контракта слоёв (документ interfaces/contracts).</li>
+              <li>Запуск проекта (venv/poetry/requirements) описан и воспроизводим.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 1.5 — Data Profiling (Somon диагностика)</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Определён целевой URL категории/подкатегории (без опечаток).</li>
+              <li>Playwright установлен и запускается локально.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>В <code>tools/_diag_somon/&lt;run&gt;/</code> есть:
+                <code>adv_links.txt</code>, <code>debug_xhr.txt</code>, <code>debug_somon_list.html</code>.</li>
+              <li><code>adv_links.txt</code> содержит ≥ 30 ссылок <code>/adv/</code> (или документировано, почему меньше).</li>
+              <li>В отчёте указано: пагинация / infinite scroll / “показать ещё” и как это обрабатывается.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 2 — Сбор ссылок (листинг)</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Есть артефакты диагностики Stage 1.5.</li>
+              <li>Понятно, нужен ли скролл/кнопка/пагинация/JS.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Функция сбора ссылок получает ожидаемое количество ссылок с учётом лимита.</li>
+              <li>Все ссылки нормализованы: абсолютные, без query/fragment, домен somon.tj.</li>
+              <li>При сетевых ошибках срабатывает retry и rate-limit.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 3 — Парсинг детальной страницы (3 линии обороны)</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Есть ≥ 10 сохранённых HTML детальных страниц (artifacts/sample_ads/.../raw).</li>
+              <li>Определён минимальный набор полей для v1.0.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li><code>parse_listing</code> не падает на наборе HTML и возвращает dict/None предсказуемо.</li>
+              <li>Политика null: если нет данных — <code>None</code>, не <code>0</code>.</li>
+              <li>Точки извлечения: JSON-LD/OG (если есть) → блоки характеристик → regex.</li>
+              <li>Есть отчёт покрытия полей: сколько объявлений с price/sqm/district.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 4 — Нормализация районов (dictionary + статистика)</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Собран набор районов/синонимов из реальных объявлений.</li>
+              <li>Решено: нормализуем к {"Сино","Фирдавси","Шохмансур","И. Сомони"} или расширяем.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Есть <code>mappings/districts.csv</code> (синоним → canonical).</li>
+              <li>Нормализация детерминирована и тестируется на примерах.</li>
+              <li>Неузнанные значения помечаются как <code>unknown</code> + сохраняются оригиналы.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 5 — Скоринг v1 (прозрачный, по статистике района)</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Есть минимальная выборка (≥ 500 объявлений или документированный минимум).</li>
+              <li>Посчитаны медианы/квантили по району и типу.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Скоринг объясним: «цена/м² относительно медианы района» + confidence.</li>
+              <li>Нет “штрафа за отсутствие данных” в v1 — вместо этого снижает confidence.</li>
+              <li>Отчёт: топ выгодных предложений (выгода % относительно медианы).</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 6 — Хранилище данных и витрины</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Стабильная модель Listing, миграции, ключи уникальности.</li>
+              <li>Определены витрины (views) для UI/аналитики.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Повторный импорт не создаёт дублей (idempotency подтверждена).</li>
+              <li>Есть витрина “последние цены” и “история изменений” (если включено).</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 7 — Интеграция пайплайна + конфигурация</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Парсер Step 8 работает стабильно в dry-run и write.</li>
+              <li>Определены параметры запуска (pages/limit/start-page/category).</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Команда запуска документирована и воспроизводима.</li>
+              <li>Добавлен параметр выбора категории: <code>--category offices_sale</code> и т.п. (если в roadmap).</li>
+              <li>Логи/статы сохраняются как артефакт запуска.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 8 — Stable Parser Package (то, что мы закрываем)</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Пройден Stage 1.5: URL категории корректен, ссылки /adv получаются.</li>
+              <li>Модель Listing известна (поля) или есть миграции.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Все файлы Step 8 на месте, импорты корректны, <code>__init__.py</code> есть.</li>
+              <li>Rate-limit 1 req/sec и retry 3 на 429/5xx.</li>
+              <li>Idempotency: повторный запуск без force-update → только skipped.</li>
+              <li>Model compatibility: маппер не содержит лишних полей (например, <code>is_active</code> отсутствует, если нет в модели).</li>
+              <li>Есть ZIP-пакет, который можно развернуть в проект без ручного копипаста.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 9 — Analytics v1 (без переусложнения)</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Есть скоринг v1 и нормализация районов.</li>
+              <li>Есть минимум данных для статистики.</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Таблица сравнения: объект vs медиана района → выгода %.</li>
+              <li>Топ-районы по медиане цены/м² и количеству предложений.</li>
+              <li>Outlier помечается как “возможный премиум/ошибка”, не удаляется автоматически.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2>Stage 10 — UI/Отчёты v1</h2>
+      <table>
+        <tr><th style="width:50%">DoR</th><th>DoD (приёмка)</th></tr>
+        <tr>
+          <td>
+            <ul>
+              <li>Витрины готовы, скоринг и данные есть.</li>
+              <li>Понимание целевых сценариев пользователя (сравнить/найти выгодное).</li>
+            </ul>
+          </td>
+          <td>
+            <ul>
+              <li>Есть простой UI/HTML-отчёт: фильтры, таблица, карточка объекта.</li>
+              <li>Каждая цифра объяснима (как посчитано).</li>
+              <li>Экспорт: CSV/HTML отчёт в artifacts.</li>
+            </ul>
+          </td>
+        </tr>
+      </table>
+      <p class="muted">Если нужно — позже добавим “интеллектуального помощника” как отдельный слой, не смешивая с парсером.</p>
+    </div>
+
+  </div>
+</body>
+</html>

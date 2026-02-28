@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>BuildX / Somon — Сущности продукта (v1.0)</title>
+  <style>
+    :root {
+      --bg:#0b1220; --card:#0f1b33; --text:#e6eefc; --muted:#a9b8d6;
+      --accent:#7dd3fc; --line:rgba(255,255,255,.08); --ok:#86efac; --warn:#fde68a;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", "Liberation Sans", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(1200px 800px at 20% 0%, rgba(125,211,252,.10), transparent 60%),
+                   radial-gradient(900px 700px at 80% 10%, rgba(134,239,172,.08), transparent 55%),
+                   var(--bg);
+         color:var(--text); font-family:var(--sans); line-height:1.55;}
+    header{padding:28px 18px 10px; max-width:1100px; margin:0 auto;}
+    h1{margin:0 0 6px; font-size:28px; letter-spacing:.2px}
+    .sub{color:var(--muted); margin:0 0 14px}
+    .meta{display:flex; gap:10px; flex-wrap:wrap; color:var(--muted); font-size:13px}
+    .pill{border:1px solid var(--line); background:rgba(255,255,255,.03); padding:6px 10px; border-radius:999px}
+    main{max-width:1100px; margin:0 auto; padding:10px 18px 42px}
+    .grid{display:grid; grid-template-columns: 1fr; gap:12px}
+    @media(min-width: 980px){ .grid{grid-template-columns: 1.2fr .8fr} }
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+           border:1px solid var(--line); border-radius:18px; padding:16px 16px 14px}
+    h2{margin:0 0 10px; font-size:18px}
+    h3{margin:14px 0 8px; font-size:15px; color:#d7e6ff}
+    p{margin:8px 0; color:var(--text)}
+    ul{margin:8px 0 10px 18px; color:var(--text)}
+    li{margin:6px 0}
+    code, pre{font-family:var(--mono)}
+    pre{background:rgba(0,0,0,.25); border:1px solid var(--line); padding:12px; border-radius:14px; overflow:auto}
+    .muted{color:var(--muted)}
+    .kvs{display:grid; grid-template-columns: 160px 1fr; gap:8px 12px; align-items:start}
+    .k{color:var(--muted); font-size:13px}
+    .v{color:var(--text)}
+    .tag-ok{color:var(--ok)}
+    .tag-warn{color:var(--warn)}
+    .hr{height:1px; background:var(--line); margin:12px 0}
+    .small{font-size:13px; color:var(--muted)}
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+    .table{width:100%; border-collapse:collapse; overflow:hidden; border-radius:14px; border:1px solid var(--line)}
+    .table th,.table td{padding:10px 10px; border-bottom:1px solid var(--line); vertical-align:top}
+    .table th{text-align:left; color:#cfe3ff; font-weight:600; background:rgba(255,255,255,.03)}
+    .table tr:last-child td{border-bottom:none}
+    .mono{font-family:var(--mono)}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Сущности продукта — Somon Parser / Real Estate Platform (v1.0)</h1>
+  <p class="sub">Единый документ: какие сущности есть, зачем они нужны, где живут в коде и как расширяются без хаоса.</p>
+  <div class="meta">
+    <span class="pill">Версия: <b>v1.0</b></span>
+    <span class="pill">Источник: <b>somon.tj</b></span>
+    <span class="pill">Фокус: <b>продажа офисов и помещений</b></span>
+    <span class="pill">Собрано: <b>2026-02-27 23:51 UTC</b></span>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+    <section class="card">
+      <h2>1) Что такое “сущность” в нашем проекте</h2>
+      <p>Сущность — это устойчивый объект предметной области, который <b>не зависит от верстки сайта</b> и понятен бизнесу.</p>
+      <ul>
+        <li><b>Парсеры</b> могут меняться из‑за HTML/JS сайта.</li>
+        <li><b>Сущности</b> остаются: «Объявление», «Источник», «Запуск сбора», «Категория».</li>
+      </ul>
+      <p class="muted">Цель: чтобы продукт работал предсказуемо, расширялся слоями и не ломался при изменениях сайта.</p>
+
+      <div class="hr"></div>
+      <h2>2) Карта данных v1.0 (поток)</h2>
+      <pre>List page (категория) → URLs → Detail page (adv) → Parsed dict → Mapper → Listing(fields) → DB</pre>
+      <div class="kvs">
+        <div class="k">List page</div><div class="v"><span class="mono">app/parsers/somon/list_pages.py</span></div>
+        <div class="k">Detail parse</div><div class="v"><span class="mono">app/parsers/somon/detail_page.py</span></div>
+        <div class="k">Mapping</div><div class="v"><span class="mono">app/parsers/somon/mappers.py</span></div>
+        <div class="k">Write / idempotency</div><div class="v"><span class="mono">app/parsers/somon/pipeline.py</span></div>
+        <div class="k">Run entrypoint</div><div class="v"><span class="mono">app/scripts/somon_ingest.py</span></div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <h2>3) Мини-набор сущностей v1.0</h2>
+      <p>Для v1.0 фиксируем <b>минимально достаточный</b> набор:</p>
+      <ul>
+        <li><b>Listing</b> — объявление (ядро)</li>
+        <li><b>Source</b> — источник данных (пока строка)</li>
+        <li><b>IngestionRun</b> — запуск сбора (пока stats+логи)</li>
+        <li><b>Category</b> — категория/тип (фиксируем URL категории)</li>
+      </ul>
+      <p class="small"><span class="tag-ok">✔</span> Это уже соответствует Step 8: стабильный сбор + запись + идемпотентность.</p>
+      <p class="small"><span class="tag-warn">⚠</span> “Нормализация районов” — следующий слой, но после диагностического профилирования.</p>
+    </aside>
+  </div>
+
+  <section class="card" style="margin-top:12px">
+    <h2>4) Сущность: Listing (ядро)</h2>
+    <p><b>Определение:</b> одно объявление с somon.tj, сохраненное в БД.</p>
+
+    <h3>Ключ идентичности (Idempotency)</h3>
+    <ul>
+      <li>Ключ: <span class="mono">(source, external_id)</span></li>
+      <li>Повторный запуск не создает дублей, а либо <b>skip</b>, либо <b>update</b> при <span class="mono">--force-update</span>.</li>
+    </ul>
+
+    <h3>Полевая модель (минимум v1.0)</h3>
+    <table class="table">
+      <thead><tr><th style="width:210px">Поле</th><th>Смысл</th><th style="width:260px">Откуда берём</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">external_id</td><td>Внешний идентификатор объявления</td><td>из URL (regex)</td></tr>
+        <tr><td class="mono">source</td><td>Источник данных</td><td>константа “somon.tj”</td></tr>
+        <tr><td class="mono">listing_url</td><td>URL объявления</td><td>из списка</td></tr>
+        <tr><td class="mono">title</td><td>Заголовок</td><td>селекторы + og:title</td></tr>
+        <tr><td class="mono">description</td><td>Описание</td><td>селекторы</td></tr>
+        <tr><td class="mono">price</td><td>Цена (float или null)</td><td>селекторы → парсинг</td></tr>
+        <tr><td class="mono">currency</td><td>Валюта (TJS/USD/EUR/RUB)</td><td>из текста цены</td></tr>
+        <tr><td class="mono">square_meters</td><td>Площадь (float или null)</td><td>селекторы/текст/regex</td></tr>
+        <tr><td class="mono">city</td><td>Город</td><td>из location</td></tr>
+        <tr><td class="mono">district</td><td>Район/зона (сырой текст)</td><td>из location</td></tr>
+        <tr><td class="mono">property_type</td><td>Тип (commercial)</td><td>константа v1.0</td></tr>
+        <tr><td class="mono">image_urls</td><td>Список изображений</td><td>галерея/селекторы</td></tr>
+        <tr><td class="mono">listing_date</td><td>Дата публикации (если найдена)</td><td>time/селекторы</td></tr>
+        <tr><td class="mono">raw_data</td><td>Технический “сырой” блок</td><td>parsed_at, sample text…</td></tr>
+        <tr><td class="mono">updated_at</td><td>Техническое поле обновления</td><td>mapper</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Где реализовано</h3>
+    <div class="kvs">
+      <div class="k">Парсинг объявления</div><div class="v"><span class="mono">app/parsers/somon/detail_page.py :: parse_listing()</span></div>
+      <div class="k">Маппинг в поля БД</div><div class="v"><span class="mono">app/parsers/somon/mappers.py :: to_listing_fields()</span></div>
+      <div class="k">Сохранение + идемпотентность</div><div class="v"><span class="mono">app/parsers/somon/pipeline.py :: _save_to_db()</span></div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <h2>5) Сущность: Source</h2>
+    <p><b>Определение:</b> источник данных (сайт/маркетплейс). В v1.0 — строка.</p>
+    <ul>
+      <li>Зачем: в будущем будет несколько источников (Somon, другие сайты), и один <b>Listing</b> всегда привязан к <b>Source</b>.</li>
+      <li>Сейчас: <span class="mono">source="somon.tj"</span> в парсере детальной страницы.</li>
+    </ul>
+    <p class="small">В v1.1 можно вынести в enum/таблицу, но для Step 8 достаточно строки.</p>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <h2>6) Сущность: Category</h2>
+    <p><b>Определение:</b> выбранная категория/срез рынка (например, «продажа офисов и помещений»).</p>
+    <ul>
+      <li>Зачем: чтобы не мешались квартиры/другие типы, и чтобы было честное сравнение цен внутри одной категории.</li>
+      <li>Реализация v1.0: <span class="mono">CATEGORY_URL</span> в <span class="mono">constants.py</span>.</li>
+      <li>Следующий шаг: добавить CLI параметр <span class="mono">--category</span> (после Step 8).</li>
+    </ul>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <h2>7) Сущность: IngestionRun (запуск сбора)</h2>
+    <p><b>Определение:</b> один прогон пайплайна, который собирает объявления и даёт отчёт.</p>
+    <ul>
+      <li>Зачем: воспроизводимость, контроль качества, отладка, статистика по успешности.</li>
+      <li>Реализация v1.0: структура <span class="mono">stats</span> + печать итогов.</li>
+      <li>Следующий шаг: сохранять run‑лог в <span class="mono">artifacts/</span> (JSON), чтобы была история прогонов.</li>
+    </ul>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <h2>8) План расширения сущностей (без ломки v1.0)</h2>
+    <h3>8.1 DistrictNormalization</h3>
+    <ul>
+      <li>Сущность: словарь синонимов районов/зон.</li>
+      <li>Артефакт: <span class="mono">mappings/districts.csv</span> (синоним → canonical).</li>
+      <li>В пайплайне: новый слой после парсинга и до записи в БД.</li>
+    </ul>
+
+    <h3>8.2 PriceSnapshot / PriceHistory</h3>
+    <ul>
+      <li>Если нужна динамика цены: сохраняем “снимки” по времени.</li>
+      <li>Совместимо с текущей моделью, добавляется рядом (таблица/файл/лог).</li>
+    </ul>
+
+    <p class="small"><b>Правило стабильности:</b> сначала профилирование данных (tools/_diag), потом добавляем новые сущности слоями.</p>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <h2>9) Мини‑DoR/DoD для добавления новой сущности</h2>
+    <h3>Definition of Ready (DoR)</h3>
+    <ul>
+      <li>Есть цель (зачем сущность нужна) и границы v1.0/v1.1.</li>
+      <li>Есть пример данных (минимум 30–50 реальных объявлений/кейсов).</li>
+      <li>Понятно, где сущность живёт (папка/файл) и кто её потребитель (pipeline/analytics/ui).</li>
+    </ul>
+    <h3>Definition of Done (DoD)</h3>
+    <ul>
+      <li>Сущность задокументирована (определение + поля + источники).</li>
+      <li>Добавлен слой без нарушения Step 8 (не ломаем pipeline и CLI).</li>
+      <li>Есть проверка (минимум: dry-run + артефакт диагностики + стабильный вывод).</li>
+    </ul>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <h2>10) Рекомендуемое расположение файла</h2>
+    <pre>docs/ENTITIES_v1_0_Somon.html</pre>
+    <p class="small">Можно хранить в корне, но лучше в <span class="mono">docs/</span>, чтобы не смешивать с кодом.</p>
+  </section>
+
+  <p class="small" style="margin-top:14px">
+    Обновляй документ при переходе к v1.1 (нормализация районов, история цен, скоринг).
+  </p>
+</main>
+</body>
+</html>
